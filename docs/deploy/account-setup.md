@@ -11,9 +11,12 @@ winget install --id Amazon.AWSCLI -e
 winget install --id Hashicorp.Terraform -e
 ```
 
-**入れたあと、ターミナル（Cursor）を開き直す。** 開き直さないと、新しく入れたコマンドが見つからない（Java・Docker・Node を入れたときと同じ）。
+**入れたあと、Cursor を丸ごと終了して起動し直す。** ターミナルのタブを開き直すだけでは足りない。新しく入れたコマンドの場所（PATH）は、Cursor が起動した時点のものを使い続けるため（Java・Docker・Node を入れたときと同じ）。
 
-開き直したら、次の2行で確認する。
+- 第17回の講義でも、AI の「ターミナルを再起動して」という案内では `aws` が見つからず、エディタ本体の再起動で解決している
+- Claude Code も Cursor から PATH を受け継ぐ。**再起動しないと Claude の側でも `aws` が使えない**
+
+起動し直したら、次の2行で確認する。
 
 ```powershell
 aws --version
@@ -23,7 +26,7 @@ terraform version
 | 読む場所 | 合っている | 合っていない |
 |---|---|---|
 | `aws-cli/2.xx.x` の数字 | **2.32 以上**（2026-12-13 時点で winget の最新は 2.43.7） | 2.31 以下なら `aws login` が無い。`winget upgrade --id Amazon.AWSCLI` |
-| `Terraform v1.xx.x` | 数字が出ればよい（同時点の最新は 1.17.3） | 「認識されません」なら、ターミナルを開き直したか確認 |
+| `Terraform v1.xx.x` | 数字が出ればよい（同時点の最新は 1.17.3） | 「認識されません」なら、Cursor を丸ごと起動し直したか確認 |
 
 ## ステップ1 ブラウザでしかできない3つ
 
@@ -98,7 +101,12 @@ aws sts get-caller-identity --profile taskmanagement
 
 ### Terraform が aws login の鍵を読めなかったとき
 
-**ここは未確認。** Terraform の AWS プロバイダが `aws login` を直接読めるようになったのは 6.23.0 以降、という情報があるが、[第三者の記事](https://dev.classmethod.jp/articles/aws-login-default-profile-credential-process-error/)でしか確認できていない。段階6で実際に試す。
+**ここは「たぶん読める」まで。公式では未確認。** Terraform の AWS プロバイダ（Terraform を AWS につなぐ部品）が `aws login` を直接読めるのは 6.23.0 以降、という情報がある。出どころは第三者の記事2本（どちらも Classmethod）。
+
+- [aws login と credential_process の記事](https://dev.classmethod.jp/articles/aws-login-default-profile-credential-process-error/)：6.23.0 以降で直接読める、と書いている
+- [S3 Backend の検証記事（2026-05）](https://dev.classmethod.jp/articles/terraform-s3-backend-aws-login/)：Terraform 1.15.4・プロバイダ 6.23.0 以上・AWS CLI 2.32 系で、init・plan・apply が通ったと報告している。state を S3 に置く場合は **Terraform 本体も 1.15.0 以上が要る**（今回は state を手元に置くので関係しない）
+
+Terraform 公式の変更履歴（changelog）ではまだ確かめていない。段階6で実際に試して確定する。
 
 読めなかった場合は、AWS 公式が案内している回避策を使う。`%USERPROFILE%\.aws\config` にプロファイルをもう1つ足し、Terraform にはそちらを使わせる。
 
@@ -211,5 +219,14 @@ aws budgets create-budget --profile taskmanagement `
 | 漏れたとき | 気づくまで使われ続ける | 時間で切れる |
 
 AWS 自身が、手元での開発には `aws login`（コンソールの認証情報）を推奨している（[AWS SDKs and Tools リファレンス](https://docs.aws.amazon.com/sdkref/latest/guide/access-login.html)）。
+
+### 第17回の講義との関係
+
+講義はアクセスキーを作って `aws configure` に貼る方法で進める。講義の中でアクセスキーの作成画面に「推奨された代替案」と出て、講師はそれを飛ばしている。**その代替案が `aws login` のこと。** この手順書は代替案の側を選んでいる。
+
+講義で Claude に渡す指示文をそのまま使うときは、**プロファイル名に注意する。** 講義は `aws configure` の既定（名前の無い default プロファイル）を前提にしている。この手順書は `taskmanagement` という名前付きのプロファイルを使う。次のどちらかをする。
+
+- 指示文に「プロファイルは `taskmanagement` を使って」と書き足す
+- Claude に `$env:AWS_PROFILE = "taskmanagement"` を設定させてから進める
 
 **例外**：GitHub Actions のような「人がいない場所」から自動で動かす場合は `aws login` が使えない。今回はやらないので扱わない。
