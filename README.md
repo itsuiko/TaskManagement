@@ -45,6 +45,7 @@ TaskManagement/
 ├── backend/           Spring Boot（API）
 ├── frontend/          React（ボード画面）
 ├── docs/              設計文書 6本
+│   └── deploy/        AWS へのデプロイ手順書（未デプロイ）
 ├── prototype/         第07回の試作（HTML 1ファイル・保存なし）
 ├── compose.yaml       PostgreSQL 18
 └── CLAUDE.md          開発フローと運用ルール

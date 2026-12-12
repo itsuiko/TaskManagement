@@ -163,6 +163,7 @@ deny リストに入れてある。回避しない。ファイルを消したい
 | パス | 内容 |
 |---|---|
 | `docs/` | 設計文書。[`requirements.md`](docs/requirements.md) が本体で、そこから機能要件・画面設計・データ設計・API設計・技術スタックに分かれる（6文書） |
+| `docs/deploy/` | AWS へのデプロイ手順書（2026-12 時点では手順書のみ、未デプロイ）。[`README.md`](docs/deploy/README.md) が地図 |
 | `backend/` | Spring Boot 4.1.1 / Java 25 (Temurin) / Gradle (Groovy DSL) |
 | `frontend/` | React 19 / TypeScript / Vite / Tailwind CSS 4。**表示・作成・編集・削除・列間移動**（列内の並び替え・ソート・取り消しは未実装） |
 | `compose.yaml` | PostgreSQL 18 のコンテナ定義。ホストの `127.0.0.1:5432` に公開 |
